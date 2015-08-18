@@ -3,7 +3,7 @@ General Formatting for a json request for a report.
 
 __Notes:__
 + Any configuration available can be specified at any level of the hierarchy and will be applied at that scope. Hierarchy starts at a static config set in the template-specific intermediary file, then is overridden by template-level config specified in the request. Both of these levels will apply globally to all visualizations present in the request. These in turn can be overridden by visualization-level config in each visualization object listed in the request, which will only affect that single visualization.  
-+ Visualization-specific config parameters are currently documented in `reports/scripts/visualizations/README.md`  
++ Visualization-specific config parameters are currently documented in the [Visualizations README](https://github.com/CT-Data-Collaborative/reports/blob/master/scripts/visualizations/README.md)
 
 ~~    
   
@@ -14,9 +14,10 @@ __Notes:__
     {
       "template": "template_name", 
       "config": {
-        // this is REPORT-LEVEL configuration parameters. 
-        //This is second in config hierarchy, and takes precedence over default configurations from d3 scripts as well as the generic config for given report.
-        // Setting config here will apply to all visualizations unless otherwise overridden by visualization-level config.
+        // This is REPORT-LEVEL configuration parameters. 
+        // This is second in config hierarchy, and takes precedence over default configurations from
+        //   d3 scripts as well as the generic config for given report. Setting config here
+        //   will apply to all visualizations unless otherwise overridden by visualization-level config.
         "height" : 800,
         "width" : 600
       },
