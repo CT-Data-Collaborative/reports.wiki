@@ -2,7 +2,7 @@ General Formatting for a json request for a report.
 ======
 
 __Notes:__
-+ Any configuration available can be specified at any level of the hierarchy and will be applied at that scope. Hierarchy starts at a static config set in the template-specific configuration file, then is overridden by template-level config specified in the request. Both of these levels will apply globally to all visualizations present in the request. These in turn can be overridden by visualization-level config in each visualization object listed in the request, which will only affect that single visualization.  
++ Any configuration available can be specified at any level of the "hierarchy" and will be applied at that scope. Hierarchy starts at a static config set in the template-specific configuration file in `static/template_config/`, then is overridden by template-level config specified in the request. Both of these levels will apply globally to all visualizations present in the request. These in turn can be overridden by visualization-level config in each visualization object listed in the request, which will only affect that single visualization.  
 + Visualization-specific config parameters are currently documented in the [Visualizations README](https://github.com/CT-Data-Collaborative/reports/blob/master/scripts/visualizations/README.md)
 
 ~~    
