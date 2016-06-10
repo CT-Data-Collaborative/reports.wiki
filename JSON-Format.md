@@ -19,7 +19,9 @@ __Notes:__
         {
           "type": "table", // one of {table, map, bar, or pie}
           "name": "viz_name", // a name for this particular visualization
-          "data": [{. . .}], // expected data representation depends on the type of visual. See Visualizations README.
+          "data": {
+            "records" : [] // expected data representation depends on the type of visual, but all expect an array of at least length one. See Visualizations README.
+          },
           "config": { // VISUALIZATION-LEVEL config - takes highest precedence in hierarchy
             "header" : false, // only necessary if false - treats table data as if it has no column headers
             "formats" : {
