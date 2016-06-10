@@ -4,31 +4,57 @@
 #### An important note about configuration parameters
 Any configuration available can be specified at any level of the "hierarchy" and will be applied at that scope. Hierarchy starts at a static config set in the template-specific configuration file in `static/template_config/`, then is overridden by template-level config specified in the request. Both of these levels will apply globally to all visualizations present in the request. These in turn can be overridden by visualization-level config in each visualization object listed in the request, which will only affect that single visualization.
 
-#### Tables `table.js`
-Tables are drawn with pure HTML, they can and currently are styled using CSS only.  Tables only currently support the following configuration parameter:  
-+ `header` is only necessary to set as `false` if you want to specify that there are NO column headers in the supplied data. This will prevent the first row of data being used as column headers. If not supplied, or supplied as `true`, it will be assumed that the data presents headers and the first row of data will be put into `<th>` tags in the `<thead>` element.
-  
-#### Pie and "Donut" charts `pie.js`
-Pie Charts accept the following configuration parameters:  
+#### Common Configuration Parameters
+With minor exception, the following parameters apply to all visualization types:  
 + `height` sets the height of the SVG container used to draw the chart. Corresponds to the `height` D3 parameter for an SVG object.
 + `width` sets the height of the SVG container used to draw the chart. Corresponds to the `width` D3 parameter for an SVG object.
++ `title` adds a title to the produced SVG. For **table** and **simpletable**, appends a `<p>` tag with the title instead of an svg `<text>` object.
++ `source` adds a source footnote to the produced SVG. **N.B.** *This is not currently implemented in  **table** and **simpletable** visualizations.*
++ `footnote_number` adds a footnote number to the title. Only works if there is also a `title` parameter provided. Can only be a positive integer, with no other characters. This is then replaced digit-by-digit with superscript character codes in unicode format (ie `\u2080`). **N.B.** *This functionality relies  on the font in use providing a full range of these superscript digits!*
++ `formats` provides an interface to add or override number formatting functionality in a given script. This should be a set of key:value pairs where the key is the "type" of a given cell value, and the value is a string representing a format specifier that will be fed into `d3.format()`.
++ `colors` is expected to be an array of fully semantic hex color codes - ie `["#EBC04A", "#DB4B00"]`. This list is fed directly to `d3.scale.categorical().range()`. **N.B.** *This is not currently implemented in  **table** and **simpletable** visualizations.*
+
+#### Table `table.js`
+Tables are drawn with pure HTML, they can and currently are styled using CSS only.  Tables currently support the following configuration parameter:  
++ `header` is only necessary to set as `false` if you want to specify that there NO column are to be provided headers. By default, `<th>` tags are populated into the `<thead>` element of the produced table. If `header` is set to false, this step is skipped.
++ `header_leaf` - if producing a complex (read: nested) table, this is used like `header` - if set to false, the sub-column headers are not produced.
++ `header_zero` - if true, puts the appropriate text value in the first cell of the first column. By default, this cell is left empty.
++ `nest` - allows the user to specify the order of keys used in nesting data for complex tables.
++ `order` - **N.B.** *This is currently not functional. Due to an oversight in development, the visualization script relies on object keys from the `d3.nest()` function called with `.map()` to create the table. As object keys in Javascript are not reliably ordered, any order passed in through this parameter is ignored. As a work around until this is fixed and refactored, use **simpletable** instead.* - An object of key:value pairs, where each key corresponds to a key used in the `nest` parameter and the value is an array of expected values in the correct order. Also able to accept the key "leaf" to order the sub-columns.
+
+
+#### Simple tables `simpletable.js`
+Like Tables, Simple Tables are drawn with pure HTML, they can and currently are styled using CSS only. Simple Tables currently support the following configuration parameter:  
++   `header_offset` - accepts either boolean `false` or a string. If a string is passed into this parameter, it is placed as the first cell of the first column. This is used to add a single-cell first column header when the header column cells would otherwise have a `colspan` attribute.
+  
+#### Pie and "Donut" charts `pie.js`
+Pie Charts accept the following configuration parameters: 
++ `radius` sets the radius for the drawn chart. By default, this visualization will use half the height or half the width - whichever is smaller - as the major radius for the graphic. Corresponds to the `innerRadius` D3 parameter for `d3.layout.pie` object.
+Pie Charts accept the following configuration parameters: 
 + `innerRadius` sets the inner radius for the drawn chart, anything other than `0` will turn the visualization into a donut chart. Corresponds to the `innerRadius` D3 parameter for `d3.layout.pie` object.
 + `outerRadius` sets the outer radius for the drawn chart. Corresponds to the `outerRadius` D3 parameter for `d3.layout.pie` object.
 + `startAngle` sets the start angle __in radians__ for the pie slices drawn in the visualization. Corresponds to the `startAngle` D3 parameter for the `d3.svg.arc` path object. Useful for creating half-circle charts, ie:  
    + `startAngle = 1.5 * Math.PI, endAngle = 2.5 * Math.PI`.
 + `endAngle` sets the end angle __in radians__ for the pie slices drawn in the visualization. Corresponds to the `endAngle` D3 parameter for the `d3.svg.arc` path object. Useful for creating half-circle charts, ie:  
    + `startAngle = 1.5 * Math.PI, endAngle = 2.5 * Math.PI`.
-+ `colors` sets the set of colors used to draw this chart. This list of colors (text, fully qualified hexidecimal colors such as `#F39B00`) will get fed into the `range` D3 parameter for the `d3.scale.ordinal` object used to determine colors for the chart.  
 
 #### Bar charts `bar.js`
 Bar Charts accept the following configuration parameters:
-+ `width` sets the height of the SVG container used to draw the chart. Corresponds to the `width` D3 parameter for an SVG object.
-+ `barHeight` sets the height of the SVG rectangles drawn on the chart - roughly equivalent to a bin width parameter.
-+ `colors` sets the set of colors used to draw this chart. This list of colors (text, fully qualified hexidecimal colors such as `#F39B00`) will get fed into the `range` D3 parameter for the `d3.scale.ordinal` object used to determine colors for the chart. 
++ `barWidth` sets the width of the SVG rectangles drawn on the chart - roughly equivalent to a bin width parameter.
+
+#### Grouped Bar charts `groupedbar.js`
+Grouped Bar Charts accept the following configuration parameters:
++ `barWidth` sets the width of the SVG rectangles drawn on the chart - roughly equivalent to a bin width parameter.
++ `grouping` sets the key used to group the bars. Should be one of the keys present in each of the cells passes as data.
++ 
+#### Stacked Bar charts `groupedbar.js`
+Stacked Bar Charts accept the following configuration parameters:
++ `barWidth` sets the width of the SVG rectangles drawn on the chart - roughly equivalent to a bin width parameter.
++ `grouping` sets the key used to group the bars into stacks. Should be one of the keys present in each of the cells passes as data.
 
 #### Maps `map.js`
 Maps accept the following configuration parameters:
 + `height` sets the height of the SVG container used to draw the map. Corresponds to the `height` D3 parameter for an SVG object.
 + `width` sets the height of the SVG container used to draw the map. Corresponds to the `width` D3 parameter for an SVG object.
-+ `margin` A percentage as a whole integer (ie `5` not `.05`) that sets the margin between the SVG container and the bounding box of the map. Used in calculating the bounding box and center of the map. 
-+ `colors` sets the set of colors used to draw this map. This list of colors (text, fully qualified hexidecimal colors such as `#F39B00`) will get fed into the `range` D3 parameter for the `d3.scale.ordinal` object used to determine colors for the map.  
++ `margin` A percentage as a whole integer (ie `5` not `.05`) that sets the margin between the SVG container and the bounding box of the map. Used in calculating the bounding box and center of the map.
++ `legend` - Legends are drawn by default. Set this parameter to false to skip drawing a legend.
