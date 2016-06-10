@@ -9,7 +9,7 @@ With minor exception, the following parameters apply to all visualization types:
 + `height` sets the height of the SVG container used to draw the chart. Corresponds to the `height` D3 parameter for an SVG object.
 + `width` sets the height of the SVG container used to draw the chart. Corresponds to the `width` D3 parameter for an SVG object.
 + `title` adds a title to the produced SVG. For **table** and **simpletable**, appends a `<p>` tag with the title instead of an svg `<text>` object.
-+ `source` adds a source footnote to the produced SVG. **N.B.** *This is not currently implemented in  **table** and **simpletable** visualizations.*
++ ~~`source` adds a source footnote to the produced SVG. **N.B.** *This is not currently implemented in  **table** and **simpletable** visualizations.*~~ **Currently deprecated**. It is a better practice to deal with this outside of the visual produced by these scripts for space and layout reasons.
 + `footnote_number` adds a footnote number to the title. Only works if there is also a `title` parameter provided. Can only be a positive integer, with no other characters. This is then replaced digit-by-digit with superscript character codes in unicode format (ie `\u2080`). **N.B.** *This functionality relies  on the font in use providing a full range of these superscript digits!*
 + `formats` provides an interface to add or override number formatting functionality in a given script. This should be a set of key:value pairs where the key is the "type" of a given cell value, and the value is a string representing a format specifier that will be fed into `d3.format()`.
 + `colors` is expected to be an array of fully semantic hex color codes - ie `["#EBC04A", "#DB4B00"]`. This list is fed directly to `d3.scale.categorical().range()`. **N.B.** *This is not currently implemented in  **table** and **simpletable** visualizations.*
@@ -26,6 +26,22 @@ Tables are drawn with pure HTML, they can and currently are styled using CSS onl
 #### Simple tables `simpletable.js`
 Like Tables, Simple Tables are drawn with pure HTML, they can and currently are styled using CSS only. Simple Tables currently support the following configuration parameter:  
 +   `header_offset` - accepts either boolean `false` or a string. If a string is passed into this parameter, it is placed as the first cell of the first column. This is used to add a single-cell first column header when the header column cells would otherwise have a `colspan` attribute.
+
+###### Data structure
+Data for Simple Tables is represented as an array of arrays - each cell should have a `type` and `value` parameter. Data is layed out into tabular format in a predictable way, iterating through rows of cells in the order provided.
+
+**N.B.** The first row of cells is treated as the header row. If there are less column headers than there are columns, a `colspan` attribute is automatically calculated and used on every header column present. If the first column needs its own header separate from these colspanned elements, use `header_offset` documented above.
+```
+{
+    "config" : { . . . },
+    "data" : {
+        "records" : [
+            [{"type" : -type-, "value" : -value-}, . . .],
+            . . .
+        ]
+    },
+}
+```
   
 #### Pie and "Donut" charts `pie.js`
 Pie Charts accept the following configuration parameters: 
@@ -38,23 +54,128 @@ Pie Charts accept the following configuration parameters:
 + `endAngle` sets the end angle __in radians__ for the pie slices drawn in the visualization. Corresponds to the `endAngle` D3 parameter for the `d3.svg.arc` path object. Useful for creating half-circle charts, ie:  
    + `startAngle = 1.5 * Math.PI, endAngle = 2.5 * Math.PI`.
 
+###### Data structure
+Data for Pie charts is represented as an array of length one, where the single entry is an object of key:value pairs. The keys in this object represent the slices of the produced pie. The values should themselves be objects, with a "type" and a "value".
+
+```
+{
+    "config" : { . . . },
+    "data" : {
+        "records" : [
+            {
+                "key1" : {"type" : -type-, "value" : -value-},
+                "key2" : . . .,
+                . . .
+            }
+        ]
+    },
+}
+```
+
 #### Bar charts `bar.js`
 Bar Charts accept the following configuration parameters:
 + `barWidth` sets the width of the SVG rectangles drawn on the chart - roughly equivalent to a bin width parameter.
+
+###### Data structure
+Data for Bar charts is represented as an array of objects. Each of these objects should have one key:value pair. This outermost key is the name of the value presented in the corresponding bar. The value is itself an object with a "type" and "value".
+
+```
+{
+    "config" : { . . . },
+    "data" : {
+        "records" : [
+            {
+                "Bar 1" : {"type" : -type-, "value" : -value-}
+            },{
+                "Bar 2" : {"type" : -type-, "value" : -value-}
+            },{
+                . . .
+            },
+             . . .
+        ]
+    },
+}
+```
 
 #### Grouped Bar charts `groupedbar.js`
 Grouped Bar Charts accept the following configuration parameters:
 + `barWidth` sets the width of the SVG rectangles drawn on the chart - roughly equivalent to a bin width parameter.
 + `grouping` sets the key used to group the bars. Should be one of the keys present in each of the cells passes as data.
-+ 
+
+
+###### Data structure
+Data for Grouped Bar charts is represented as an array of objects. Each of these objects should have several key:value pairs.One of these keys should be the key used to group the bars, the rest represent the names of the data present in that group. Each of the values should itself be an object with a "type" and "value".
+
+```
+{
+    "config" : { . . . },
+    "data" : {
+        "records" : [
+            {
+                "Bar 1" : {"type" : -type-, "value" : -value-},
+                "Bar 2" : {"type" : -type-, "value" : -value-},
+                "Grouping Key" : {"type" : -type-, "value" : -group1 name-}
+            },{
+                "Bar 1" : {"type" : -type-, "value" : -value-},
+                "Bar 2" : {"type" : -type-, "value" : -value-},
+                "Grouping Key" : {"type" : -type-, "value" : -group 2 name-}
+            },
+             . . .
+        ]
+    },
+}
+```
+
 #### Stacked Bar charts `groupedbar.js`
 Stacked Bar Charts accept the following configuration parameters:
 + `barWidth` sets the width of the SVG rectangles drawn on the chart - roughly equivalent to a bin width parameter.
 + `grouping` sets the key used to group the bars into stacks. Should be one of the keys present in each of the cells passes as data.
+
+###### Data structure
+Data for Stacked Bar charts is represented as an array of objects. Each of these objects should have several key:value pairs.One of these keys should be the key used to group the bars into stacks, the rest represent the names of the data present in that group. Each of the values should itself be an object with a "type" and "value".
+
+```
+{
+    "config" : { . . . },
+    "data" : {
+        "records" : [
+            {
+                "Bar 1" : {"type" : -type-, "value" : -value-},
+                "Bar 2" : {"type" : -type-, "value" : -value-},
+                "Grouping Key" : {"type" : -type-, "value" : -group1 name-}
+            },{
+                "Bar 1" : {"type" : -type-, "value" : -value-},
+                "Bar 2" : {"type" : -type-, "value" : -value-},
+                "Grouping Key" : {"type" : -type-, "value" : -group 2 name-}
+            },
+             . . .
+        ]
+    },
+}
+```
 
 #### Maps `map.js`
 Maps accept the following configuration parameters:
 + `height` sets the height of the SVG container used to draw the map. Corresponds to the `height` D3 parameter for an SVG object.
 + `width` sets the height of the SVG container used to draw the map. Corresponds to the `width` D3 parameter for an SVG object.
 + `margin` A percentage as a whole integer (ie `5` not `.05`) that sets the margin between the SVG container and the bounding box of the map. Used in calculating the bounding box and center of the map.
-+ `legend` - Legends are drawn by default. Set this parameter to false to skip drawing a legend.
++ `legend` - Legends are drawn by default. Set this parameter to false to skip drawing a legend.\
+
+###### Data structure
+Data for maps is expected to be an array of objects. Each object should represent a single geography to be mapped - currently this must be a Town in Connecticut. Each town object should have two key:value pairs. One of these keys should be "FIPS" and is used to match the geography with the GEOJSON features. The name of the other key is irrelevant, and if more than one other key is provided only the first will be used as the "value" for the given geography. It is best practice to use "FIPS" and "Value" as the only two keys present in each of these objects. As with all other data structures, each lowest-level object should have a "type" and "value" present.
+```
+{
+    "config" : { . . . },
+    "data" : {
+        "records" : [
+            {
+                "FIPS" : {"type" : "string", "value" : "1234567890"},
+                "Value" : {"type" : -type-, "value" : -value-}
+            },{
+                . . .
+            },
+             . . .
+        ]
+    },
+}
+```
