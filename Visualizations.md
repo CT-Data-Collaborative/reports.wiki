@@ -22,6 +22,28 @@ Tables are drawn with pure HTML, they can and currently are styled using CSS onl
 + `nest` - allows the user to specify the order of keys used in nesting data for complex tables.
 + `order` - **N.B.** *This is currently not functional. Due to an oversight in development, the visualization script relies on object keys from the `d3.nest()` function called with `.map()` to create the table. As object keys in Javascript are not reliably ordered, any order passed in through this parameter is ignored. As a work around until this is fixed and refactored, use **simpletable** instead.* - An object of key:value pairs, where each key corresponds to a key used in the `nest` parameter and the value is an array of expected values in the correct order. Also able to accept the key "leaf" to order the sub-columns.
 
+###### Data structure
+Data for Tables is expected to be an array of objects. Each of these objects is represented by key:value pairs. One or more of these keys should be the key by which this data is nested, and as such present in the `nest` config parameter. Any keys not present in `nest` are considered values, and will each represent a cell. Each of these values should themselves be key:value pairs, with a "type" and "value". The example below is for a singularly nested data structure. Doubly nested structures would appear the same as below, but with two grouping keys in each top-level object.
+
+```
+{
+    "config" : { . . . },
+    "data" : {
+        "records" : [
+            {
+                "Cell for column 1" : {"type" : -type-, "value" : -value-},
+                "Cell for column 2" : {"type" : -type-, "value" : -value-},
+                "Grouping Key (row ID)" : {"type" : -type-, "value" : -row 1 name-}
+            },{
+                "Cell for column 1" : {"type" : -type-, "value" : -value-},
+                "Cell for column 2" : {"type" : -type-, "value" : -value-},
+                "Grouping Key (row ID)" : {"type" : -type-, "value" : -row 2 name-}
+            },
+             . . .
+        ]
+    },
+}
+```
 
 #### Simple tables `simpletable.js`
 Like Tables, Simple Tables are drawn with pure HTML, they can and currently are styled using CSS only. Simple Tables currently support the following configuration parameter:  
@@ -114,7 +136,7 @@ Data for Grouped Bar charts is represented as an array of objects. Each of these
             {
                 "Bar 1" : {"type" : -type-, "value" : -value-},
                 "Bar 2" : {"type" : -type-, "value" : -value-},
-                "Grouping Key" : {"type" : -type-, "value" : -group1 name-}
+                "Grouping Key" : {"type" : -type-, "value" : -group 1 name-}
             },{
                 "Bar 1" : {"type" : -type-, "value" : -value-},
                 "Bar 2" : {"type" : -type-, "value" : -value-},
