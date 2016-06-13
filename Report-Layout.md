@@ -101,7 +101,9 @@ The intention of the report server is printable pdfs, and as such each report's 
     }
     /* Other styles as needed */
 }
-```
+```  
+In general, it is always a good idea to handle your print-specific css in print-specific units, such as `pt`.
+
 ###### @page
 The `size` directive in this media query section is very important - what you set here will determine the page size of the resulting pdf. If you'd like to make a landscape layout instead of portrait, reverse the parameters: `11in 8.5in`.  You will most likely want margins here.  
 
