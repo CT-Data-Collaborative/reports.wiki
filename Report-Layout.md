@@ -24,7 +24,14 @@ For d3 based visualizations (bars of any type, pie, map) the html "partials" con
 `<img src-"data:image/svg+xml;charset=utf-8;base64,{B64-ENCODED-IMAGE-HASH}" />`  
 This partial is then kept in memory by the main application as the rest of the visulizatiosn are built in a similar manner.  
 
-For tables and simple tables, the partial is merely output as "safe", non-escaped html. It is not treated in any way.
+For tables and simple tables, the partial is merely output as "safe", non-escaped html. It is not treated in any way.  
+
+###### Useful Debugging Information  
+Most of the time, you'll want to use the debug output available from the main `pdf_server.py` script. There is a section (commented out for production) that will dump anything and everything to the log file at `{path to codebase}/logs/gunicorn_stdout.log`. However, you do have the option of dumping this debug information to your report template instead. As you'll see below, each visualization gets built in isolation, then put into a large list and passed to the final report template. Each object in this list has several pieces of information available:  
+   +   `output` - this is the output of the visualization, and should be what you're using to build the pdf reports. See examples below.
+   +   `config` - this is the object of configuration parameters as they were passed to the server/visualization scripts.
+   +   `className` - this is simply the type of visualization, ie "pie" or "stackedbar" taken directly from the visualization's config. Useful in the final template if you want to target styling rules based on visualization type.
+   +   `dump` - raw output of the data used for this visualization. This can be helpful for debugging any transformations done in the intermediary steps.
 
 ##### Report Templates
 Currently, report templates included in the repository are:
