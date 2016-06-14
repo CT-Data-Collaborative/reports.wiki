@@ -17,10 +17,10 @@ __Notes:__
       },
       "objects": [
         {
-          "type": "table", // one of {table, map, bar, or pie}
-          "name": "viz_name", // a name for this particular visualization
+          "type": "table", // one of {table, map, bar, or pie}, this is required!
+          "name": "viz_name", // a name for this particular visualization, this is required!
           "data": {
-            "records" : [] // expected data representation depends on the type of visual, but all expect an array of at least length one. See Visualizations README.
+            "records" : [] // expected data representation depends on the type of visual, but all expect an array of at least length one. See Visualizations README. Obviously, data is required!
           },
           "config": { // VISUALIZATION-LEVEL config - takes highest precedence in hierarchy
             "header" : false, // only necessary if false - treats table data as if it has no column headers
